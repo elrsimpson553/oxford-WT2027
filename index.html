@@ -24,6 +24,7 @@
       --c-academic:  #3498DB;
       --c-transfer:  #7F8C8D;
       --c-optional:  #95A5A6;
+      --c-student:   #1A936F;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -207,7 +208,7 @@
 
 <header>
   <div class="prog-title">London &amp; Oxford Programme</div>
-  <div class="prog-meta">January 4 – 18, 2027 &nbsp;·&nbsp; 29 Students</div>
+  <div class="prog-meta">January 4 – 18, 2027</div>
   <div class="leg-badges">
     <span class="leg-badge london">🏙 London · Jan 4 – 8</span>
     <span class="leg-badge oxford">🎓 Oxford · Jan 8 – 18</span>
@@ -234,6 +235,7 @@
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-academic)"></div>Academic</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-transfer)"></div>Transfer</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-optional)"></div>Optional</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-student)"></div>Student Led</div>
   </div>
 
   <div id="itinerary"></div>
@@ -443,7 +445,6 @@
     'academic':     { color: '#3498DB', label: 'Academic'     },
     'transfer':     { color: '#7F8C8D', label: 'Transfer'     },
     'optional':     { color: '#95A5A6', label: 'Optional'     },
-    'student-led': { color: '#1A936F', label: 'Student-led'   },
   };
 
   // ── Itinerary data ─────────────────────────────────────────────
@@ -470,7 +471,7 @@
       { time:'6:30 PM',  title:'Welcome to Oxford',           venue:"King's Arms",               type:'group-meal', note:'Cap 30 · Pre-order required' },
     ]},
     { d:'9', m:'JAN', name:'Saturday, January 9',  leg:'oxford', events:[
-      { time:'All Day',  title:'Oxford Scavenger Hunt',       venue:'Oxford City Centre',        type:'student-led' },
+      { time:'All Day',  title:'Oxford Scavenger Hunt',       venue:'Oxford City Centre',        type:'tour' },
     ]},
     { d:'10',m:'JAN', name:'Sunday, January 10',   leg:'oxford', events:[
       { time:'12:00 PM', title:'Magdalen Roast',              venue:'Magdalen College',          type:'optional', note:'Optional · 10 spots only' },
