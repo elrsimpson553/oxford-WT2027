@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>London &amp; Oxford Programme · January 2027</title>
+  <style>
+    :root {
+      --navy:        #1a2744;
+      --gold:        #C9A84C;
+      --london:      #2C5F8A;
+      --oxford:      #722F37;
+      --bg:          #F8F7F4;
+      --card:        #ffffff;
+      --text:        #2d2d2d;
+      --muted:       #6b6b6b;
+      --border:      #e0ddd6;
+
+      --c-group:     #E8734A;
+      --c-tutorial:  #E8973A;
+      --c-perf:      #9B59B6;
+      --c-tour:      #27AE8F;
+      --c-daytrip:   #2E9B50;
+      --c-academic:  #3498DB;
+      --c-transfer:  #7F8C8D;
+      --c-optional:  #95A5A6;
+      --c-student:   #1A936F;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 2rem 1.5rem 1.5rem;
+      text-align: center;
+    }
+    .prog-title  { font-size: 1.6rem; font-weight: 700; color: var(--gold); letter-spacing: .02em; margin-bottom: .2rem; }
+    .prog-meta   { font-size: .875rem; color: rgba(255,255,255,.65); margin-bottom: 1rem; }
+    .leg-badges  { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+    .leg-badge   { padding: .3rem .9rem; border-radius: 20px; font-size: .78rem; font-weight: 600; letter-spacing: .05em; color: #fff; }
+    .leg-badge.london { background: var(--london); }
+    .leg-badge.oxford { background: var(--oxford); }
+
+    /* ── Nav ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--navy);
+      border-top: 1px solid rgba(255,255,255,.1);
+      display: flex; justify-content: center; overflow-x: auto;
+    }
+    nav a {
+      color: rgba(255,255,255,.7); text-decoration: none;
+      padding: .7rem 1.25rem; font-size: .82rem; font-weight: 500;
+      letter-spacing: .04em; white-space: nowrap;
+      border-bottom: 2px solid transparent;
+      transition: color .2s, border-color .2s;
+    }
+    nav a:hover { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── Sections ── */
+    section { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+    .section-title {
+      font-size: 1.15rem; font-weight: 700; color: var(--navy);
+      margin-bottom: 1.25rem; padding-bottom: .4rem;
+      border-bottom: 2px solid var(--gold);
+    }
+
+    /* ── Legend ── */
+    .legend { display: flex; flex-wrap: wrap; gap: .5rem .9rem; margin-bottom: 1.1rem; }
+    .legend-item { display: flex; align-items: center; gap: .35rem; font-size: .72rem; color: var(--muted); }
+    .legend-dot  { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ── Leg divider ── */
+    .leg-divider { display: flex; align-items: center; gap: .75rem; margin: 1.4rem 0 .75rem; }
+    .leg-label {
+      font-size: .7rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: .2rem .7rem;
+      border-radius: 12px; white-space: nowrap; color: #fff;
+    }
+    .leg-label.london { background: var(--london); }
+    .leg-label.oxford { background: var(--oxford); }
+    .leg-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* ── Day card ── */
+    .day-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .6rem; overflow: hidden; }
+    .day-header {
+      display: flex; align-items: center; gap: .75rem;
+      padding: .7rem 1rem; cursor: pointer; user-select: none;
+    }
+    .day-header:hover { background: #faf9f7; }
+    .date-block { text-align: center; min-width: 2.4rem; }
+    .date-num { font-size: 1.25rem; font-weight: 700; line-height: 1; color: var(--navy); }
+    .date-mon { font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+    .day-name  { font-size: .82rem; font-weight: 600; flex: 1; color: var(--text); }
+    .dot-row   { display: flex; gap: .3rem; flex-wrap: wrap; }
+    .e-dot     { width: 7px; height: 7px; border-radius: 50%; }
+    .toggle    { font-size: .7rem; color: var(--muted); transition: transform .2s; }
+    .toggle.open { transform: rotate(180deg); }
+
+    .day-events { border-top: 1px solid var(--border); padding: .4rem 0; display: none; }
+    .day-events.open { display: block; }
+
+    .event-row { display: flex; gap: .7rem; padding: .45rem 1rem; align-items: flex-start; }
+    .e-time { font-size: .72rem; color: var(--muted); min-width: 4.2rem; padding-top: .15rem; font-variant-numeric: tabular-nums; }
+    .e-bar  { width: 3px; border-radius: 2px; min-height: 1.4rem; flex-shrink: 0; margin-top: .15rem; }
+    .e-info { flex: 1; }
+    .e-title  { font-size: .85rem; font-weight: 600; }
+    .e-venue  { font-size: .75rem; color: var(--muted); margin-top: .05rem; }
+    .e-note   { font-size: .72rem; color: var(--muted); font-style: italic; margin-top: .05rem; }
+    .e-tag {
+      display: inline-block; margin-top: .2rem;
+      font-size: .62rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; padding: .12rem .38rem; border-radius: 4px; color: #fff;
+    }
+
+    /* ── Hotels ── */
+    .hotels-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    @media (max-width: 540px) { .hotels-grid { grid-template-columns: 1fr; } }
+    .hotel-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: .9rem 1rem; }
+    .h-leg {
+      font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+      padding: .15rem .45rem; border-radius: 4px; display: inline-block; color: #fff; margin-bottom: .5rem;
+    }
+    .h-leg.london { background: var(--london); }
+    .h-leg.oxford { background: var(--oxford); }
+    .h-name    { font-size: .88rem; font-weight: 700; color: var(--navy); margin-bottom: .2rem; }
+    .h-address { font-size: .74rem; color: var(--muted); margin-bottom: .3rem; }
+    .h-detail  { font-size: .74rem; color: var(--text); }
+
+    /* ── Forms ── */
+    .forms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+    @media (max-width: 540px) { .forms-grid { grid-template-columns: 1fr; } }
+    .form-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 1.1rem; text-decoration: none; display: block;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .form-card:hover { border-color: var(--gold); box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+    .fc-icon  { font-size: 1.4rem; margin-bottom: .4rem; }
+    .fc-title { font-size: .88rem; font-weight: 700; color: var(--navy); margin-bottom: .2rem; }
+    .fc-desc  { font-size: .74rem; color: var(--muted); margin-bottom: .6rem; }
+    .fc-status {
+      font-size: .66rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .06em; padding: .18rem .45rem; border-radius: 4px; display: inline-block;
+    }
+    .pending { background: #FEF3C7; color: #92400E; }
+    .open    { background: #D1FAE5; color: #065F46; }
+
+    /* ── Map ── */
+    .map-tabs { display: flex; gap: .5rem; margin-bottom: .9rem; flex-wrap: wrap; }
+    .map-tab {
+      padding: .35rem .9rem; border-radius: 20px; font-size: .78rem; font-weight: 600;
+      cursor: pointer; border: 1px solid var(--border); background: var(--card);
+      color: var(--muted); transition: all .2s;
+    }
+    .map-tab.active.london { background: var(--london); color: #fff; border-color: var(--london); }
+    .map-tab.active.oxford { background: var(--oxford); color: #fff; border-color: var(--oxford); }
+    .map-tab.active.both   { background: var(--navy);   color: #fff; border-color: var(--navy); }
+
+    .map-frame-wrap {
+      border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border); position: relative;
+      background: var(--card);
+    }
+    .map-frame-wrap iframe { display: block; width: 100%; height: 420px; border: none; }
+    .map-embed-pending {
+      height: 420px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: .5rem; color: var(--muted);
+    }
+    .map-embed-pending .map-icon { font-size: 2.2rem; }
+    .map-embed-pending .map-text { font-size: .88rem; font-weight: 600; }
+    .map-embed-pending .map-sub  { font-size: .74rem; color: #bbb; }
+
+    .map-legend { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
+    .ml-item { display: flex; align-items: center; gap: .4rem; font-size: .74rem; color: var(--muted); }
+    .ml-pin  { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .map-layers { margin-top: 1.1rem; }
+    .ml-heading { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: .5rem; }
+    .layer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+    @media (max-width: 480px) { .layer-grid { grid-template-columns: 1fr; } }
+    .layer-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+      padding: .65rem .85rem; display: flex; align-items: flex-start; gap: .6rem;
+    }
+    .layer-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: .25rem; }
+    .layer-name { font-size: .8rem; font-weight: 600; color: var(--navy); }
+    .layer-desc { font-size: .7rem; color: var(--muted); margin-top: .05rem; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center; padding: 1.75rem 1rem;
+      font-size: .72rem; color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="prog-title">London &amp; Oxford Programme</div>
+  <div class="prog-meta">January 4 – 18, 2027</div>
+  <div class="leg-badges">
+    <span class="leg-badge london">🏙 London · Jan 4 – 8</span>
+    <span class="leg-badge oxford">🎓 Oxford · Jan 8 – 18</span>
+  </div>
+</header>
+
+<nav>
+  <a href="#schedule">Schedule</a>
+  <a href="#hotels">Hotels</a>
+  <a href="#forms">Forms</a>
+  <a href="#map">Map</a>
+</nav>
+
+<!-- ── SCHEDULE ───────────────────────────────────── -->
+<section id="schedule">
+  <h2 class="section-title">Programme Schedule</h2>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-group)"></div>Group Meal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-tutorial)"></div>Tutorial Meal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-perf)"></div>Performance</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-tour)"></div>Tour</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-daytrip)"></div>Day Trip</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-academic)"></div>Academic</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-transfer)"></div>Transfer</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-optional)"></div>Optional</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-student)"></div>Student Led</div>
+  </div>
+
+  <div id="itinerary"></div>
+</section>
+
+<!-- ── HOTELS ────────────────────────────────────── -->
+<section id="hotels">
+  <h2 class="section-title">Accommodation</h2>
+  <div class="hotels-grid">
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Voco Bloomsbury</div>
+      <div class="h-address">130–134 Southampton Row, WC1B 5AF</div>
+      <div class="h-detail">2 rooms · 3 singles each · Breakfast included</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Garner Victoria</div>
+      <div class="h-address">65–67 Belgrave Rd, Pimlico, SW1V 2BG</div>
+      <div class="h-detail">6 rooms · No breakfast</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Holiday Inn Express Southwark</div>
+      <div class="h-address">103–109 Southwark St, SE1 0JQ</div>
+      <div class="h-detail">7 twin rooms · Breakfast included</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg oxford">Oxford</span>
+      <div class="h-name">Voco Spires</div>
+      <div class="h-address">Abingdon Road, OX1 4PS</div>
+      <div class="h-detail">7 twin + 2 double singles · Breakfast included</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg oxford">Oxford</span>
+      <div class="h-name">Marriott Courtyard Castle</div>
+      <div class="h-address">15 Paradise Street, OX1 1LD</div>
+      <div class="h-detail">6 twin rooms · No breakfast</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FORMS ─────────────────────────────────────── -->
+<section id="forms">
+  <h2 class="section-title">Student Forms</h2>
+  <div class="forms-grid">
+    <a class="form-card" href="#" onclick="return false;">
+      <div class="fc-icon">✅</div>
+      <div class="fc-title">Predeparture Checklist</div>
+      <div class="fc-desc">Confirm ETA, insurance, readings, and arrival logistics</div>
+      <span class="fc-status pending">Link Pending</span>
+    </a>
+    <a class="form-card" href="#" onclick="return false;">
+      <div class="fc-icon">🍽️</div>
+      <div class="fc-title">Tutorial Meal Sign-Up</div>
+      <div class="fc-desc">Select your tutorial meal slots · Jan 11–15 · 6 seats per session</div>
+      <span class="fc-status pending">Link Pending</span>
+    </a>
+    <a class="form-card" href="#" onclick="return false;">
+      <div class="fc-icon">🎉</div>
+      <div class="fc-title">Welcome Dinner Pre-Order</div>
+      <div class="fc-desc">50 Kalò Pizzeria · January 4</div>
+      <span class="fc-status pending">Link Pending</span>
+    </a>
+    <a class="form-card" href="#" onclick="return false;">
+      <div class="fc-icon">🥂</div>
+      <div class="fc-title">Welcome to Oxford Pre-Order</div>
+      <div class="fc-desc">King's Arms · January 8</div>
+      <span class="fc-status pending">Link Pending</span>
+    </a>
+    <a class="form-card" href="#" onclick="return false;">
+      <div class="fc-icon">🦌</div>
+      <div class="fc-title">Farewell Feast Pre-Order</div>
+      <div class="fc-desc">The Perch · January 17</div>
+      <span class="fc-status pending">Link Pending</span>
+    </a>
+  </div>
+</section>
+
+<!-- ── MAP ───────────────────────────────────────── -->
+<section id="map">
+  <h2 class="section-title">Map</h2>
+
+  <!-- Tab switcher -->
+  <div class="map-tabs">
+    <div class="map-tab active both"  onclick="switchMap('both',  this)">🗺 Full Programme</div>
+    <div class="map-tab london"       onclick="switchMap('london',this)">🏙 London</div>
+    <div class="map-tab oxford"       onclick="switchMap('oxford',this)">🎓 Oxford</div>
+  </div>
+
+  <!-- Map embed area — swap in real Google My Maps src URLs below -->
+  <div class="map-frame-wrap" id="map-frame">
+    <!-- FULL PROGRAMME map -->
+    <div id="map-both">
+      <iframe src="https://www.google.com/maps/d/embed?mid=1YUzyKCfxAmbWqY8Dc45615YIX9iPlIg" allowfullscreen loading="lazy"></iframe>
+    </div>
+    <!-- LONDON map — single consolidated map, toggle layers on the left panel -->
+    <div id="map-london" class="map-embed-pending" style="display:none">
+      <div class="map-icon">🏙️</div>
+      <div class="map-text">London Leg</div>
+      <div class="map-sub">Use the Full Programme map — toggle the London layers in the left panel</div>
+    </div>
+    <!-- OXFORD map — single consolidated map, toggle layers on the left panel -->
+    <div id="map-oxford" class="map-embed-pending" style="display:none">
+      <div class="map-icon">🎓</div>
+      <div class="map-text">Oxford Leg</div>
+      <div class="map-sub">Use the Full Programme map — toggle the Oxford layers in the left panel</div>
+    </div>
+  </div>
+
+  <!-- Pin colour legend -->
+  <div class="map-legend">
+    <div class="ml-item"><div class="ml-pin" style="background:#2C5F8A"></div>London Hotel</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#722F37"></div>Oxford Hotel</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#E8734A"></div>Group Meal Venue</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#E8973A"></div>Tutorial Meal Venue</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#9B59B6"></div>Performance Venue</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#27AE8F"></div>Tour / Academic</div>
+    <div class="ml-item"><div class="ml-pin" style="background:#2E9B50"></div>Day Trip</div>
+  </div>
+
+  <!-- Layer reference cards -->
+  <div class="map-layers">
+    <div class="ml-heading">Map Layers</div>
+    <div class="layer-grid">
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#2C5F8A"></div>
+        <div>
+          <div class="layer-name">London Hotels</div>
+          <div class="layer-desc">Voco Bloomsbury · Garner Victoria · Holiday Inn Express Southwark</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#722F37"></div>
+        <div>
+          <div class="layer-name">Oxford Hotels</div>
+          <div class="layer-desc">Voco Spires · Marriott Courtyard Castle</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#E8734A"></div>
+        <div>
+          <div class="layer-name">Group Meal Venues</div>
+          <div class="layer-desc">50 Kalò Pizzeria · King's Arms · The Perch</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#E8973A"></div>
+        <div>
+          <div class="layer-name">Tutorial Meal Venues</div>
+          <div class="layer-desc">Hawksmoor Borough · Casa do Frango · No.1 Ship St · Kibou · Antep · Oli's Thai · Gee's · Sticks n Sushi</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#9B59B6"></div>
+        <div>
+          <div class="layer-name">Performance Venues</div>
+          <div class="layer-desc">Sam Wanamaker Playhouse (×2)</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#27AE8F"></div>
+        <div>
+          <div class="layer-name">Tours &amp; Academic</div>
+          <div class="layer-desc">Bodleian Library · Exeter College · Merton College · The Kilns · Wolvercote Cemetery · Quentin Blake Centre</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#2E9B50"></div>
+        <div>
+          <div class="layer-name">Day Trips</div>
+          <div class="layer-desc">Maldon, Essex (Jan 7) · Wayland's Smithy, nr. Ashbury (Jan 16)</div>
+        </div>
+      </div>
+
+      <div class="layer-card">
+        <div class="layer-dot" style="background:#1a2744"></div>
+        <div>
+          <div class="layer-name">Meeting Points</div>
+          <div class="layer-desc">Suggested group assembly points — added when routes are confirmed</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  London &amp; Oxford Programme · January 2027 · Programme participants only
+</footer>
+
+<script>
+  // ── Event type config ──────────────────────────────────────────
+  const C = {
+    'group-meal':   { color: '#E8734A', label: 'Group Meal'   },
+    'tutorial':     { color: '#E8973A', label: 'Tutorial Meal' },
+    'performance':  { color: '#9B59B6', label: 'Performance'  },
+    'tour':         { color: '#27AE8F', label: 'Tour'         },
+    'day-trip':     { color: '#2E9B50', label: 'Day Trip'     },
+    'academic':     { color: '#3498DB', label: 'Academic'     },
+    'transfer':     { color: '#7F8C8D', label: 'Transfer'     },
+    'optional':     { color: '#95A5A6', label: 'Optional'     },
+  };
+
+  // ── Itinerary data ─────────────────────────────────────────────
+  // To connect to a live Google Sheet, replace this array with a
+  // fetch() call to your published Sheet CSV URL.
+  const days = [
+    { d:'4', m:'JAN', name:'Monday, January 4',    leg:'london', events:[
+      { time:'5:00 PM',  title:'Welcome Dinner',              venue:'50 Kalò Pizzeria',          type:'group-meal',  note:'Whole group · Pre-order required' },
+    ]},
+    { d:'5', m:'JAN', name:'Tuesday, January 5',   leg:'london', events:[
+      { time:'5:00 PM',  title:'Tutorial Meal',               venue:'Hawksmoor Borough',         type:'tutorial' },
+      { time:'7:30 PM',  title:'The Animals Come to the Table',venue:'Sam Wanamaker Playhouse',  type:'performance' },
+    ]},
+    { d:'6', m:'JAN', name:'Wednesday, January 6', leg:'london', events:[
+      { time:'TBD',      title:'Quentin Blake Centre',        venue:'TBC',                       type:'tour' },
+      { time:'5:00 PM',  title:'Tutorial Meal',               venue:'Casa do Frango London Bridge',type:'tutorial' },
+      { time:'7:30 PM',  title:'Julius Caesar',               venue:'Sam Wanamaker Playhouse',   type:'performance' },
+    ]},
+    { d:'7', m:'JAN', name:'Thursday, January 7',  leg:'london', events:[
+      { time:'All Day',  title:'Day Trip — Maldon',           venue:'Maldon, Essex',             type:'day-trip' },
+    ]},
+    { d:'8', m:'JAN', name:'Friday, January 8',    leg:'london', events:[
+      { time:'Morning',  title:'Transfer London → Oxford',    venue:'',                          type:'transfer' },
+      { time:'6:30 PM',  title:'Welcome to Oxford',           venue:"King's Arms",               type:'group-meal', note:'Cap 30 · Pre-order required' },
+    ]},
+    { d:'9', m:'JAN', name:'Saturday, January 9',  leg:'oxford', events:[
+      { time:'All Day',  title:'Oxford Scavenger Hunt',       venue:'Oxford City Centre',        type:'tour' },
+    ]},
+    { d:'10',m:'JAN', name:'Sunday, January 10',   leg:'oxford', events:[
+      { time:'12:00 PM', title:'Magdalen Roast',              venue:'Magdalen College',          type:'optional', note:'Optional · 10 spots only' },
+    ]},
+    { d:'11',m:'JAN', name:'Monday, January 11',   leg:'oxford', events:[
+      { time:'10:00 AM', title:'Bodleian Reader Inductions',  venue:'Bodleian Library',         type:'academic' },
+      { time:'Lunch',    title:'Tutorial Lunch',              venue:'No.1 Ship St',             type:'tutorial', note:'6 student seats' },
+      { time:'Afternoon',title:'Class',                       venue:'Exeter College',           type:'academic' },
+      { time:'Dinner',   title:'Tutorial Dinner',             venue:'Kibou',                    type:'tutorial', note:'6 student seats' },
+    ]},
+    { d:'12',m:'JAN', name:'Tuesday, January 12',  leg:'oxford', events:[
+      { time:'Lunch',    title:'Tutorial Lunch',              venue:'Antep',                    type:'tutorial', note:'6 student seats' },
+      { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
+      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+    ]},
+    { d:'13',m:'JAN', name:'Wednesday, January 13',leg:'oxford', events:[
+      { time:'11:00 AM', title:'Merton College Tour',         venue:'Merton College',           type:'tour', note:'TBC' },
+      { time:'Lunch',    title:'Tutorial Lunch',              venue:"Oli's Thai",               type:'tutorial', note:'6 student seats' },
+      { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
+      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+    ]},
+    { d:'14',m:'JAN', name:'Thursday, January 14', leg:'oxford', events:[
+      { time:'Morning',  title:'Last Class',                  venue:'Exeter College',           type:'academic' },
+      { time:'Lunch',    title:'Tutorial Lunch',              venue:"Gee's",                    type:'tutorial', note:'6 student seats' },
+      { time:'1:00 PM',  title:'Tour of The Kilns',           venue:'The Kilns (C.S. Lewis House)',type:'tour' },
+      { time:'Dinner',   title:'Tutorial Dinner',             venue:'Sticks n Sushi',           type:'tutorial', note:'6 student seats' },
+    ]},
+    { d:'15',m:'JAN', name:'Friday, January 15',   leg:'oxford', events:[
+      { time:'Lunch',    title:'Tutorial Lunch',              venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+    ]},
+    { d:'16',m:'JAN', name:'Saturday, January 16', leg:'oxford', events:[
+      { time:'All Day',  title:"Day Trip — Wayland's Smithy", venue:'nr. Ashbury, Oxfordshire', type:'day-trip' },
+    ]},
+    { d:'17',m:'JAN', name:'Sunday, January 17',   leg:'oxford', events:[
+      { time:'Morning',  title:'Wolvercote Cemetery Visit',   venue:'Wolvercote Cemetery',      type:'tour' },
+      { time:'6:00 PM',  title:'Farewell Feast',              venue:'The Perch',                type:'group-meal', note:'Whole group · 6–9 PM · Pre-order required' },
+    ]},
+    { d:'18',m:'JAN', name:'Monday, January 18',   leg:'oxford', events:[
+      { time:'All Day',  title:'Student Departures',          venue:'',                         type:'transfer' },
+    ]},
+  ];
+
+  // ── Render ─────────────────────────────────────────────────────
+  function render() {
+    const wrap = document.getElementById('itinerary');
+    let leg = null;
+
+    days.forEach(day => {
+      if (day.leg !== leg) {
+        leg = day.leg;
+        wrap.insertAdjacentHTML('beforeend', `
+          <div class="leg-divider">
+            <span class="leg-label ${leg}">${leg === 'london' ? '🏙 London' : '🎓 Oxford'}</span>
+            <div class="leg-line"></div>
+          </div>`);
+      }
+
+      const dots = day.events.map(e =>
+        `<div class="e-dot" style="background:${(C[e.type]||{}).color||'#ccc'}"></div>`
+      ).join('');
+
+      const rows = day.events.map(e => {
+        const cfg = C[e.type] || { color:'#ccc', label:'' };
+        return `
+          <div class="event-row">
+            <div class="e-time">${e.time||''}</div>
+            <div class="e-bar" style="background:${cfg.color}"></div>
+            <div class="e-info">
+              <div class="e-title">${e.title}</div>
+              ${e.venue ? `<div class="e-venue">${e.venue}</div>` : ''}
+              ${e.note  ? `<div class="e-note">${e.note}</div>`   : ''}
+              <span class="e-tag" style="background:${cfg.color}">${cfg.label}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      wrap.insertAdjacentHTML('beforeend', `
+        <div class="day-card">
+          <div class="day-header" onclick="toggle(this)">
+            <div class="date-block">
+              <div class="date-num">${day.d}</div>
+              <div class="date-mon">${day.m}</div>
+            </div>
+            <div class="day-name">${day.name}</div>
+            <div class="dot-row">${dots}</div>
+            <div class="toggle">▼</div>
+          </div>
+          <div class="day-events">${rows}</div>
+        </div>`);
+    });
+  }
+
+  function toggle(hdr) {
+    const ev  = hdr.nextElementSibling;
+    const arr = hdr.querySelector('.toggle');
+    const open = ev.classList.toggle('open');
+    arr.classList.toggle('open', open);
+  }
+
+  render();
+
+  // ── Map tab switcher ───────────────────────────────────────────
+  function switchMap(leg, el) {
+    // Update tab active states
+    document.querySelectorAll('.map-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    // Show correct map panel
+    ['both','london','oxford'].forEach(id => {
+      document.getElementById('map-' + id).style.display = (id === leg) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
