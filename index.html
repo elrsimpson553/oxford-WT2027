@@ -210,6 +210,8 @@
     .london-btn { background: var(--london); }
     .oxford-btn { background: var(--oxford); }
     .map-hint { font-size: .68rem; color: #bbb; margin-top: .3rem; }
+    .checklist-btn { display:inline-block; margin-bottom:1.2rem; padding:.5rem 1.1rem; background:#1a2744; color:#fff; border-radius:6px; font-size:.85rem; text-decoration:none; font-weight:600; letter-spacing:.02em; }
+    .checklist-btn:hover { background:#2c3e6e; }
 
     .map-legend { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
     .ml-item { display: flex; align-items: center; gap: .4rem; font-size: .74rem; color: var(--muted); }
@@ -389,6 +391,9 @@
     Slots update automatically as students sign up. Full slots are highlighted in red and removed from the sign-up form.
     You can see who's signed up for each slot — use the form below to sign up or relinquish a seat.
   </p>
+  <a class="checklist-btn" href="https://docs.google.com/spreadsheets/d/1OCKE81a4-Gu1EPuUxKxLSlbE9Le8-Tcc9MBubFgO_iE/edit?usp=sharing" target="_blank" rel="noopener">
+    Pre-Departure Checklist ↗
+  </a>
   <div style="overflow-x:auto;">
     <table class="signup-table" id="signup-table">
       <thead>
@@ -606,7 +611,7 @@
       { time:'7:30 PM',  title:'The Animals Come to the Table',venue:'Sam Wanamaker Playhouse',  type:'performance' },
     ]},
     { d:'6', m:'JAN', name:'Wednesday, January 6', leg:'london', events:[
-      // { time:'TBD',      title:'Quentin Blake Centre',        venue:'TBC',                       type:'tour' },
+      { time:'TBD',      title:'Quentin Blake Centre',        venue:'TBC',                       type:'tour' },
       { time:'5:00 PM',  title:'Errantry Meal',               venue:'Casa do Frango London Bridge',type:'tutorial' },
       { time:'7:30 PM',  title:'Julius Caesar',               venue:'Sam Wanamaker Playhouse',   type:'performance' },
     ]},
@@ -614,7 +619,7 @@
       { time:'All Day',  title:'Day Trip — Maldon',           venue:'Maldon, Essex',             type:'day-trip', guide:'MALDON_GOOGLE_DOC_URL' },
     ]},
     { d:'8', m:'JAN', name:'Friday, January 8',    leg:'london', events:[
-      { time:'Morning',  title:'Transfer',                    venue:'',                          type:'transfer' },
+      { time:'Morning',  title:'Transfer London → Oxford',    venue:'',                          type:'transfer' },
       { time:'6:30 PM',  title:'Welcome to Oxford',           venue:"King's Arms",               type:'group-meal', note:'Cap 30 · Pre-order required' },
     ]},
     { d:'9', m:'JAN', name:'Saturday, January 9',  leg:'oxford', events:[
@@ -631,13 +636,13 @@
     ]},
     { d:'12',m:'JAN', name:'Tuesday, January 12',  leg:'oxford', events:[
       { time:'Lunch',    title:'Tutorial',                    venue:'Antep',                    type:'tutorial', note:'6 student seats' },
-      { time:'Afternoon',title:'Class',                       venue:'Exeter College',           type:'academic' },
+      { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
       { time:'Dinner',   title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
     ]},
     { d:'13',m:'JAN', name:'Wednesday, January 13',leg:'oxford', events:[
       { time:'11:00 AM', title:'Merton College Tour',         venue:'Merton College',           type:'tour', note:'TBC' },
       { time:'Lunch',    title:'Tutorial',                    venue:"Oli's Thai",               type:'tutorial', note:'6 student seats' },
-      { time:'Afternoon',title:'Class ',                     venue:'Exeter College',           type:'academic' },
+      { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
       { time:'Dinner',   title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
     ]},
     { d:'14',m:'JAN', name:'Thursday, January 14', leg:'oxford', events:[
