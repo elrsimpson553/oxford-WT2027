@@ -155,6 +155,26 @@
     .pending { background: #FEF3C7; color: #92400E; }
     .open    { background: #D1FAE5; color: #065F46; }
 
+    /* ── Sign-Up Availability ── */
+    .signup-note { font-size: .78rem; color: var(--muted); margin-bottom: 1rem; }
+    .signup-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+    .signup-table th {
+      background: var(--navy); color: #fff; padding: .45rem .7rem;
+      text-align: left; font-weight: 600; font-size: .72rem;
+    }
+    .signup-table td { padding: .4rem .7rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .signup-table tr:last-child td { border-bottom: none; }
+    .signup-table tr:hover td { background: #faf9f7; }
+    .slot-full  { background: #FEE2E2 !important; }
+    .seat-badge {
+      display: inline-block; padding: .12rem .45rem; border-radius: 10px;
+      font-size: .68rem; font-weight: 700; color: #fff;
+    }
+    .seat-open { background: var(--c-daytrip); }
+    .seat-full { background: #E74C3C; }
+    .names-list { color: var(--navy); font-size: .78rem; }
+    .names-empty { color: #bbb; font-style: italic; font-size: .78rem; }
+
     /* ── Map ── */
     .map-tabs { display: flex; gap: .5rem; margin-bottom: .9rem; flex-wrap: wrap; }
     .map-tab {
@@ -179,6 +199,16 @@
     .map-embed-pending .map-icon { font-size: 2.2rem; }
     .map-embed-pending .map-text { font-size: .88rem; font-weight: 600; }
     .map-embed-pending .map-sub  { font-size: .74rem; color: #bbb; }
+    .map-open-btn {
+      display: inline-block; margin-top: .6rem;
+      padding: .5rem 1.4rem; border-radius: 20px;
+      font-size: .82rem; font-weight: 600; text-decoration: none; color: #fff;
+      transition: opacity .2s;
+    }
+    .map-open-btn:hover { opacity: .85; }
+    .london-btn { background: var(--london); }
+    .oxford-btn { background: var(--oxford); }
+    .map-hint { font-size: .68rem; color: #bbb; margin-top: .3rem; }
 
     .map-legend { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem .9rem; }
     .ml-item { display: flex; align-items: center; gap: .4rem; font-size: .74rem; color: var(--muted); }
@@ -195,6 +225,9 @@
     .layer-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: .25rem; }
     .layer-name { font-size: .8rem; font-weight: 600; color: var(--navy); }
     .layer-desc { font-size: .7rem; color: var(--muted); margin-top: .05rem; }
+
+    .guide-btn { display:inline-block; margin-top:.4rem; font-size:.75rem; font-weight:600; padding:.25rem .7rem; border-radius:12px; background:var(--c-daytrip); color:#fff; text-decoration:none; }
+    .guide-btn.pending { background:var(--muted); cursor:default; opacity:.7; }
 
     /* ── Footer ── */
     footer {
@@ -218,6 +251,7 @@
 <nav>
   <a href="#schedule">Schedule</a>
   <a href="#hotels">Hotels</a>
+  <a href="#signups">Sign-Ups</a>
   <a href="#forms">Forms</a>
   <a href="#map">Map</a>
 </nav>
@@ -228,7 +262,7 @@
 
   <div class="legend">
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-group)"></div>Group Meal</div>
-    <div class="legend-item"><div class="legend-dot" style="background:var(--c-tutorial)"></div>Tutorial Meal</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--c-tutorial)"></div>Tutorial</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-perf)"></div>Performance</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-tour)"></div>Tour</div>
     <div class="legend-item"><div class="legend-dot" style="background:var(--c-daytrip)"></div>Day Trip</div>
@@ -276,6 +310,36 @@
       <div class="h-detail">6 twin rooms · No breakfast</div>
     </div>
   </div>
+</section>
+
+<!-- ── SIGN-UP AVAILABILITY ──────────────────────── -->
+<section id="signups">
+  <h2 class="section-title">Tutorial Sign-Up Availability</h2>
+  <p class="signup-note">
+    Slots update automatically as students sign up. Full slots are highlighted in red and removed from the sign-up form.
+    You can see who's signed up for each slot — use the form below to sign up or relinquish a seat.
+  </p>
+  <div style="overflow-x:auto;">
+    <table class="signup-table" id="signup-table">
+      <thead>
+        <tr>
+          <th>Tutorial</th>
+          <th>Date</th>
+          <th>Meal</th>
+          <th>Restaurant</th>
+          <th>Seats</th>
+          <th>Who's Signed Up</th>
+        </tr>
+      </thead>
+      <tbody id="signup-body">
+        <!-- Populated by loadSignUps() — reads from published Google Sheet -->
+        <tr><td colspan="6" style="text-align:center;color:#bbb;font-style:italic;padding:1.5rem;">
+          Loading availability… (configure SHEET_CSV_URL in the script below)
+        </td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:.68rem;color:#bbb;margin-top:.5rem;" id="signup-updated"></p>
 </section>
 
 <!-- ── FORMS ─────────────────────────────────────── -->
@@ -332,17 +396,29 @@
     <div id="map-both">
       <iframe src="https://www.google.com/maps/d/embed?mid=1YUzyKCfxAmbWqY8Dc45615YIX9iPlIg" allowfullscreen loading="lazy"></iframe>
     </div>
-    <!-- LONDON map — single consolidated map, toggle layers on the left panel -->
+    <!-- LONDON map — deep link pre-zoomed to London -->
     <div id="map-london" class="map-embed-pending" style="display:none">
       <div class="map-icon">🏙️</div>
-      <div class="map-text">London Leg</div>
-      <div class="map-sub">Use the Full Programme map — toggle the London layers in the left panel</div>
+      <div class="map-text">London Leg · Jan 4–8</div>
+      <div class="map-sub">Hotels · Venues · Performances · Day Trip</div>
+      <a class="map-open-btn london-btn"
+         href="https://www.google.com/maps/d/viewer?mid=1YUzyKCfxAmbWqY8Dc45615YIX9iPlIg&ll=51.505,-0.118&z=13"
+         target="_blank" rel="noopener">
+        Open London Map ↗
+      </a>
+      <div class="map-hint">Opens in Google Maps · tap a pin for directions</div>
     </div>
-    <!-- OXFORD map — single consolidated map, toggle layers on the left panel -->
+    <!-- OXFORD map — deep link pre-zoomed to Oxford -->
     <div id="map-oxford" class="map-embed-pending" style="display:none">
       <div class="map-icon">🎓</div>
-      <div class="map-text">Oxford Leg</div>
-      <div class="map-sub">Use the Full Programme map — toggle the Oxford layers in the left panel</div>
+      <div class="map-text">Oxford Leg · Jan 8–18</div>
+      <div class="map-sub">Hotels · Tutorial Venues · Academic Sites · Day Trip</div>
+      <a class="map-open-btn oxford-btn"
+         href="https://www.google.com/maps/d/viewer?mid=1YUzyKCfxAmbWqY8Dc45615YIX9iPlIg&ll=51.752,-1.257&z=14"
+         target="_blank" rel="noopener">
+        Open Oxford Map ↗
+      </a>
+      <div class="map-hint">Opens in Google Maps · tap a pin for directions</div>
     </div>
   </div>
 
@@ -438,7 +514,7 @@
   // ── Event type config ──────────────────────────────────────────
   const C = {
     'group-meal':   { color: '#E8734A', label: 'Group Meal'   },
-    'tutorial':     { color: '#E8973A', label: 'Tutorial Meal' },
+    'tutorial':     { color: '#E8973A', label: 'Tutorial'      },
     'performance':  { color: '#9B59B6', label: 'Performance'  },
     'tour':         { color: '#27AE8F', label: 'Tour'         },
     'day-trip':     { color: '#2E9B50', label: 'Day Trip'     },
@@ -456,16 +532,16 @@
       { time:'5:00 PM',  title:'Welcome Dinner',              venue:'50 Kalò Pizzeria',          type:'group-meal',  note:'Whole group · Pre-order required' },
     ]},
     { d:'5', m:'JAN', name:'Tuesday, January 5',   leg:'london', events:[
-      { time:'5:00 PM',  title:'Tutorial Meal',               venue:'Hawksmoor Borough',         type:'tutorial' },
+      { time:'5:00 PM',  title:'Errantry Meal',               venue:'Hawksmoor Borough',         type:'tutorial' },
       { time:'7:30 PM',  title:'The Animals Come to the Table',venue:'Sam Wanamaker Playhouse',  type:'performance' },
     ]},
     { d:'6', m:'JAN', name:'Wednesday, January 6', leg:'london', events:[
       { time:'TBD',      title:'Quentin Blake Centre',        venue:'TBC',                       type:'tour' },
-      { time:'5:00 PM',  title:'Tutorial Meal',               venue:'Casa do Frango London Bridge',type:'tutorial' },
+      { time:'5:00 PM',  title:'Errantry Meal',               venue:'Casa do Frango London Bridge',type:'tutorial' },
       { time:'7:30 PM',  title:'Julius Caesar',               venue:'Sam Wanamaker Playhouse',   type:'performance' },
     ]},
     { d:'7', m:'JAN', name:'Thursday, January 7',  leg:'london', events:[
-      { time:'All Day',  title:'Day Trip — Maldon',           venue:'Maldon, Essex',             type:'day-trip' },
+      { time:'All Day',  title:'Day Trip — Maldon',           venue:'Maldon, Essex',             type:'day-trip', guide:'MALDON_GOOGLE_DOC_URL' },
     ]},
     { d:'8', m:'JAN', name:'Friday, January 8',    leg:'london', events:[
       { time:'Morning',  title:'Transfer London → Oxford',    venue:'',                          type:'transfer' },
@@ -479,33 +555,33 @@
     ]},
     { d:'11',m:'JAN', name:'Monday, January 11',   leg:'oxford', events:[
       { time:'10:00 AM', title:'Bodleian Reader Inductions',  venue:'Bodleian Library',         type:'academic' },
-      { time:'Lunch',    title:'Tutorial Lunch',              venue:'No.1 Ship St',             type:'tutorial', note:'6 student seats' },
+      { time:'Lunch',    title:'Tutorial',                    venue:'No.1 Ship St',             type:'tutorial', note:'6 student seats' },
       { time:'Afternoon',title:'Class',                       venue:'Exeter College',           type:'academic' },
-      { time:'Dinner',   title:'Tutorial Dinner',             venue:'Kibou',                    type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial',                    venue:'Kibou',                    type:'tutorial', note:'6 student seats' },
     ]},
     { d:'12',m:'JAN', name:'Tuesday, January 12',  leg:'oxford', events:[
-      { time:'Lunch',    title:'Tutorial Lunch',              venue:'Antep',                    type:'tutorial', note:'6 student seats' },
+      { time:'Lunch',    title:'Tutorial',                    venue:'Antep',                    type:'tutorial', note:'6 student seats' },
       { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
-      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
     ]},
     { d:'13',m:'JAN', name:'Wednesday, January 13',leg:'oxford', events:[
       { time:'11:00 AM', title:'Merton College Tour',         venue:'Merton College',           type:'tour', note:'TBC' },
-      { time:'Lunch',    title:'Tutorial Lunch',              venue:"Oli's Thai",               type:'tutorial', note:'6 student seats' },
+      { time:'Lunch',    title:'Tutorial',                    venue:"Oli's Thai",               type:'tutorial', note:'6 student seats' },
       { time:'Afternoon',title:'Class (Zoom)',                venue:'Exeter College',           type:'academic' },
-      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
     ]},
     { d:'14',m:'JAN', name:'Thursday, January 14', leg:'oxford', events:[
       { time:'Morning',  title:'Last Class',                  venue:'Exeter College',           type:'academic' },
-      { time:'Lunch',    title:'Tutorial Lunch',              venue:"Gee's",                    type:'tutorial', note:'6 student seats' },
+      { time:'Lunch',    title:'Tutorial',                    venue:"Gee's",                    type:'tutorial', note:'6 student seats' },
       { time:'1:00 PM',  title:'Tour of The Kilns',           venue:'The Kilns (C.S. Lewis House)',type:'tour' },
-      { time:'Dinner',   title:'Tutorial Dinner',             venue:'Sticks n Sushi',           type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial',                    venue:'Sticks n Sushi',           type:'tutorial', note:'6 student seats' },
     ]},
     { d:'15',m:'JAN', name:'Friday, January 15',   leg:'oxford', events:[
-      { time:'Lunch',    title:'Tutorial Lunch',              venue:'TBC',                      type:'tutorial', note:'6 student seats' },
-      { time:'Dinner',   title:'Tutorial Dinner',             venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+      { time:'Lunch',    title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
+      { time:'Dinner',   title:'Tutorial',                    venue:'TBC',                      type:'tutorial', note:'6 student seats' },
     ]},
     { d:'16',m:'JAN', name:'Saturday, January 16', leg:'oxford', events:[
-      { time:'All Day',  title:"Day Trip — Wayland's Smithy", venue:'nr. Ashbury, Oxfordshire', type:'day-trip' },
+      { time:'All Day',  title:"Day Trip — Wayland's Smithy", venue:'nr. Ashbury, Oxfordshire', type:'day-trip', guide:'WAYLANDS_GOOGLE_DOC_URL' },
     ]},
     { d:'17',m:'JAN', name:'Sunday, January 17',   leg:'oxford', events:[
       { time:'Morning',  title:'Wolvercote Cemetery Visit',   venue:'Wolvercote Cemetery',      type:'tour' },
@@ -545,6 +621,7 @@
               <div class="e-title">${e.title}</div>
               ${e.venue ? `<div class="e-venue">${e.venue}</div>` : ''}
               ${e.note  ? `<div class="e-note">${e.note}</div>`   : ''}
+              ${e.guide && e.guide !== 'MALDON_GOOGLE_DOC_URL' && e.guide !== 'WAYLANDS_GOOGLE_DOC_URL' ? `<a class="guide-btn" href="${e.guide}" target="_blank" rel="noopener">📋 Day Trip Guide ↗</a>` : (e.guide ? `<span class="guide-btn pending">📋 Day Trip Guide — Coming Soon</span>` : '')}
               <span class="e-tag" style="background:${cfg.color}">${cfg.label}</span>
             </div>
           </div>`;
@@ -574,6 +651,45 @@
   }
 
   render();
+
+  // ── Sign-Up Availability loader ────────────────────────────────
+  // Replace SHEET_CSV_URL with your published "Sign-Up View" tab CSV URL:
+  // In Google Sheets: File → Share → Publish to web → select "Sign-Up View" tab → CSV → Copy link
+  const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQy7Dkbm2AXC23MbJnKbs5W9lVWKVu6JFmQ7-XVZ57o7zMQXYzQuC1gWgtncjk38vOh9VDnaLjwyYK0/pub?gid=989393962&single=true&output=csv';
+
+  function loadSignUps() {
+    if (!SHEET_CSV_URL || SHEET_CSV_URL === 'YOUR_PUBLISHED_SHEET_CSV_URL_HERE') return;
+    fetch(SHEET_CSV_URL)
+      .then(r => r.text())
+      .then(csv => {
+        const lines = csv.trim().split('\n').slice(2); // skip title + header rows
+        const tbody = document.getElementById('signup-body');
+        tbody.innerHTML = '';
+        lines.forEach(line => {
+          const cols = line.split(',').map(c => c.replace(/^"|"$/g,'').trim());
+          const [tutorial, date, meal, restaurant, taken, left, names] = cols;
+          const isFull = parseInt(left) === 0;
+          const tr = document.createElement('tr');
+          if (isFull) tr.classList.add('slot-full');
+          tr.innerHTML = `
+            <td><strong>${tutorial||''}</strong></td>
+            <td>${date||''}</td>
+            <td>${meal||''}</td>
+            <td>${restaurant||''}</td>
+            <td><span class="seat-badge ${isFull?'seat-full':'seat-open'}">${left||'0'} left</span></td>
+            <td>${names && names !== '—'
+              ? `<span class="names-list">${names}</span>`
+              : `<span class="names-empty">No sign-ups yet</span>`}</td>`;
+          tbody.appendChild(tr);
+        });
+        const ts = document.getElementById('signup-updated');
+        if (ts) ts.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+      })
+      .catch(() => {}); // fail silently if Sheet not yet published
+  }
+
+  loadSignUps();
+  setInterval(loadSignUps, 60000); // refresh every 60 seconds
 
   // ── Map tab switcher ───────────────────────────────────────────
   function switchMap(leg, el) {
