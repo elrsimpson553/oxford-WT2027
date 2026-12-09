@@ -248,9 +248,11 @@
       text-transform:uppercase; letter-spacing:.06em;
       color:var(--muted); margin-bottom:.3rem;
     }
+    .cal-wrap { overflow-x:auto; }
     .cal-grid {
-      display:grid; grid-template-columns:repeat(7,1fr);
-      border:1px solid var(--border); border-radius:10px; overflow:hidden;
+      display:grid; grid-template-columns:repeat(7,minmax(0,1fr));
+      border:1px solid var(--border); border-radius:10px; overflow:visible;
+      min-width:560px;
     }
     .cal-cell {
       min-height:90px; padding:.4rem .4rem .3rem;
@@ -279,9 +281,7 @@
       overflow:hidden; text-overflow:ellipsis;
       max-width:100%;
     }
-    .cal-print-hint {
-      font-size:.68rem; color:var(--muted); margin-top:.6rem; font-style:italic;
-    }
+
     @media print {
       nav, .view-toggle, footer { display:none !important; }
       .cal-wrap { display:block !important; }
@@ -347,7 +347,6 @@
       <div>Fri</div><div>Sat</div><div>Sun</div>
     </div>
     <div class="cal-grid" id="cal-grid"></div>
-    <p class="cal-print-hint">Tip: use your browser's Print function to save this as a PDF or print for orientation.</p>
   </div>
 </section>
 
