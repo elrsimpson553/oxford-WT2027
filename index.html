@@ -210,6 +210,42 @@
     .london-btn { background: var(--london); }
     .oxford-btn { background: var(--oxford); }
     .map-hint { font-size: .68rem; color: #bbb; margin-top: .3rem; }
+    /* Pre-Departure Banner */
+    .predep-banner {
+      background: var(--navy);
+      border-radius: 12px;
+      padding: 2rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .predep-banner-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: .02em;
+    }
+    .predep-banner-desc {
+      font-size: .88rem;
+      color: rgba(255,255,255,.75);
+      flex: 1;
+      min-width: 200px;
+    }
+    .predep-banner-btn {
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: .9rem;
+      padding: .65rem 1.4rem;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: opacity .15s;
+    }
+    .predep-banner-btn:hover { opacity: .85; }
+
     .checklist-btn { display:inline-block; margin-bottom:1.2rem; padding:.5rem 1.1rem; background:#1a2744; color:#fff; border-radius:6px; font-size:.85rem; text-decoration:none; font-weight:600; letter-spacing:.02em; }
     .checklist-btn:hover { background:#2c3e6e; }
 
@@ -291,6 +327,21 @@
       .cal-cell { min-height:70px; }
     }
 
+    /* ── Web App iframes ── */
+    .webapp-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+      margin-top: 1rem;
+    }
+    .webapp-wrap iframe {
+      width: 100%;
+      min-height: 680px;
+      border: none;
+      display: block;
+    }
+
     /* ── Footer ── */
     footer {
       text-align: center; padding: 1.75rem 1rem;
@@ -312,10 +363,11 @@
 
 <nav>
   <a href="#schedule">Schedule</a>
-  <a href="#hotels">Hotels</a>
+  <a href="#predeparture">Pre-Departure</a>
   <a href="#signups">Sign-Ups</a>
   <a href="#forms">Forms</a>
   <a href="#map">Map</a>
+  <a href="#hotels">Hotels</a>
 </nav>
 
 <!-- ── SCHEDULE ───────────────────────────────────── -->
@@ -352,108 +404,49 @@
   </div>
 </section>
 
-<!-- ── HOTELS ────────────────────────────────────── -->
-<section id="hotels">
-  <h2 class="section-title">Accommodation</h2>
-  <div class="hotels-grid">
-    <div class="hotel-card">
-      <span class="h-leg london">London</span>
-      <div class="h-name">Voco Bloomsbury</div>
-      <div class="h-address">130–134 Southampton Row, WC1B 5AF</div>
-    </div>
-    <div class="hotel-card">
-      <span class="h-leg london">London</span>
-      <div class="h-name">Garner Victoria</div>
-      <div class="h-address">65–67 Belgrave Rd, Pimlico, SW1V 2BG</div>
-    </div>
-    <div class="hotel-card">
-      <span class="h-leg london">London</span>
-      <div class="h-name">Holiday Inn Express Southwark</div>
-      <div class="h-address">103–109 Southwark St, SE1 0JQ</div>
-    </div>
-    <div class="hotel-card">
-      <span class="h-leg oxford">Oxford</span>
-      <div class="h-name">Voco Spires</div>
-      <div class="h-address">Abingdon Road, OX1 4PS</div>
-    </div>
-    <div class="hotel-card">
-      <span class="h-leg oxford">Oxford</span>
-      <div class="h-name">Marriott Courtyard Castle</div>
-      <div class="h-address">15 Paradise Street, OX1 1LD</div>
-    </div>
+<!-- ── PRE-DEPARTURE ───────────────────────────── -->
+<section id="predeparture">
+  <div class="predep-banner">
+    <div class="predep-banner-title">Pre-Departure Checklist</div>
+    <div class="predep-banner-desc">Complete all required tasks before January 4 — including your tutorial slot, day trip, show, and tour preferences.</div>
+    <a class="predep-banner-btn" href="https://docs.google.com/spreadsheets/d/1OCKE81a4-Gu1EPuUxKxLSlbE9Le8-Tcc9MBubFgO_iE/edit?usp=sharing" target="_blank" rel="noopener">Open Checklist ↗</a>
   </div>
 </section>
 
-<!-- ── SIGN-UP AVAILABILITY ──────────────────────── -->
+<!-- ── SIGN-UP & FORMS ─────────────────────────── -->
 <section id="signups">
-  <h2 class="section-title">Tutorial Sign-Up Availability</h2>
-  <p class="signup-note">
-    Slots update automatically as students sign up. Full slots are highlighted in red and removed from the sign-up form.
-    You can see who's signed up for each slot — use the form below to sign up or relinquish a seat.
-  </p>
-  <a class="checklist-btn" href="https://docs.google.com/spreadsheets/d/1OCKE81a4-Gu1EPuUxKxLSlbE9Le8-Tcc9MBubFgO_iE/edit?usp=sharing" target="_blank" rel="noopener">
-    Pre-Departure Checklist ↗
-  </a>
-  <div style="overflow-x:auto;">
-    <table class="signup-table" id="signup-table">
-      <thead>
-        <tr>
-          <th>Tutorial</th>
-          <th>Date</th>
-          <th>Meal</th>
-          <th>Restaurant</th>
-          <th>Seats</th>
-          <th>Who's Signed Up</th>
-        </tr>
-      </thead>
-      <tbody id="signup-body">
-        <!-- Populated by loadSignUps() — reads from published Google Sheet -->
-        <tr><td colspan="6" style="text-align:center;color:#bbb;font-style:italic;padding:1.5rem;">
-          Loading availability… (configure SHEET_CSV_URL in the script below)
-        </td></tr>
-      </tbody>
-    </table>
+  <h2 class="section-title">Programme Sign-Up</h2>
+  <p class="signup-note">Complete all preferences and select your Oxford tutorial slot below. Full slots are removed in real time — you'll get instant confirmation.</p>
+
+  <!-- Sign-up web app iframe -->
+  <div class="webapp-wrap">
+    <iframe id="signup-iframe"
+      src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec"
+      frameborder="0"
+      scrolling="yes"
+      allowtransparency="true">
+    </iframe>
   </div>
-  <p style="font-size:.68rem;color:#bbb;margin-top:.5rem;" id="signup-updated"></p>
 </section>
 
 <!-- ── FORMS ─────────────────────────────────────── -->
 <section id="forms">
-  <div class="forms-grid">
-    <a class="form-card" href="https://docs.google.com/forms/d/e/1FAIpQLSeLdDp9xc9sk6Gt_GpHsjPzLVBxRIo7zcTvHdKDly8mluic6w/viewform" target="_blank" rel="noopener">
-      <div class="fc-icon"></div>
-      <div class="fc-title">Predeparture Preferences</div>
-      <div class="fc-desc">Select your tutorial slot · day trip · show · tour preference · submit before Jan 4</div>
-      <span class="fc-status live">Open</span>
-    </a>
-    <a class="form-card" href="https://docs.google.com/forms/d/1g_KcWO0EbS30XMaURzet4jEDU9MYBm6KSlWtrn5Ab_Y/viewform" target="_blank" rel="noopener">
-      <div class="fc-icon"></div>
-      <div class="fc-title">Tutorial Change Request</div>
-      <div class="fc-desc">Switch to a different tutorial slot · Jan 11–15 only · full slots removed automatically</div>
-      <span class="fc-status live">Open</span>
-    </a>
-    <a class="form-card" href="#" onclick="return false;">
-      <div class="fc-icon"></div>
-      <div class="fc-title">Welcome Dinner Pre-Order</div>
-      <div class="fc-desc">50 Kalò Pizzeria · January 4</div>
-      <span class="fc-status pending">Link Pending</span>
-    </a>
-    <a class="form-card" href="#" onclick="return false;">
-      <div class="fc-icon"></div>
-      <div class="fc-title">Welcome to Oxford Pre-Order</div>
-      <div class="fc-desc">King's Arms · January 8</div>
-      <span class="fc-status pending">Link Pending</span>
-    </a>
-    <a class="form-card" href="#" onclick="return false;">
-      <div class="fc-icon"></div>
-      <div class="fc-title">Farewell Feast Pre-Order</div>
-      <div class="fc-desc">The Perch · January 17</div>
-      <span class="fc-status pending">Link Pending</span>
-    </a>
+  <h2 class="section-title">Tutorial Change Request</h2>
+  <p class="signup-note">Already signed up but need to switch slots? Use the form below — availability is live and full slots won't be shown.</p>
+
+  <!-- Change form web app iframe -->
+  <div class="webapp-wrap">
+    <iframe id="change-iframe"
+      src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec?page=change"
+      frameborder="0"
+      scrolling="yes"
+      allowtransparency="true">
+    </iframe>
   </div>
 </section>
 
 <!-- ── MAP ───────────────────────────────────────── -->
+
 <section id="map">
 
   <!-- Tab switcher -->
@@ -575,6 +568,38 @@
         </div>
       </div>
 
+    </div>
+  </div>
+</section>
+
+<!-- ── HOTELS ────────────────────────────────────── -->
+<section id="hotels">
+  <h2 class="section-title">Accommodation</h2>
+  <div class="hotels-grid">
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Voco Bloomsbury</div>
+      <div class="h-address">130–134 Southampton Row, WC1B 5AF</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Garner Victoria</div>
+      <div class="h-address">65–67 Belgrave Rd, Pimlico, SW1V 2BG</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg london">London</span>
+      <div class="h-name">Holiday Inn Express Southwark</div>
+      <div class="h-address">103–109 Southwark St, SE1 0JQ</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg oxford">Oxford</span>
+      <div class="h-name">Voco Spires</div>
+      <div class="h-address">Abingdon Road, OX1 4PS</div>
+    </div>
+    <div class="hotel-card">
+      <span class="h-leg oxford">Oxford</span>
+      <div class="h-name">Marriott Courtyard Castle</div>
+      <div class="h-address">15 Paradise Street, OX1 1LD</div>
     </div>
   </div>
 </section>
