@@ -328,7 +328,28 @@
     }
 
     /* ── Web App iframes ── */
-    .webapp-wrap {
+    .toggle-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    user-select: none;
+  }
+  .toggle-header:hover .toggle-chevron { color: var(--accent); }
+  .toggle-chevron {
+    font-size: 0.9rem;
+    color: #999;
+    transition: transform 0.3s;
+  }
+  .toggle-chevron.closed { transform: rotate(-90deg); }
+  .toggle-panel {
+    overflow: hidden;
+    transition: max-height 0.4s ease;
+    max-height: 2000px;
+  }
+  .toggle-panel.hidden { max-height: 0; }
+  .webapp-wrap {
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -415,33 +436,39 @@
 
 <!-- ── SIGN-UP & FORMS ─────────────────────────── -->
 <section id="signups">
-  <h2 class="section-title">Programme Sign-Up</h2>
-  <p class="signup-note">Complete all preferences and select your Oxford tutorial slot below. Full slots are removed in real time — you'll get instant confirmation.</p>
-
-  <!-- Sign-up web app iframe -->
-  <div class="webapp-wrap">
-    <iframe id="signup-iframe"
-      src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec"
-      frameborder="0"
-      scrolling="yes"
-      allowtransparency="true">
-    </iframe>
+  <div class="toggle-header" onclick="togglePanel('signup-panel', this)">
+    <h2 class="section-title" style="margin:0">Programme Sign-Up</h2>
+    <span class="toggle-chevron">▼</span>
+  </div>
+  <div id="signup-panel" class="toggle-panel">
+    <p class="signup-note">Complete all preferences and select your Oxford tutorial slot below. Full slots are removed in real time — you'll get instant confirmation.</p>
+    <div class="webapp-wrap">
+      <iframe id="signup-iframe"
+        src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec"
+        frameborder="0"
+        scrolling="yes"
+        allowtransparency="true">
+      </iframe>
+    </div>
   </div>
 </section>
 
 <!-- ── FORMS ─────────────────────────────────────── -->
 <section id="forms">
-  <h2 class="section-title">Tutorial Change Request</h2>
-  <p class="signup-note">Already signed up but need to switch slots? Use the form below — availability is live and full slots won't be shown.</p>
-
-  <!-- Change form web app iframe -->
-  <div class="webapp-wrap">
-    <iframe id="change-iframe"
-      src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec?page=change"
-      frameborder="0"
-      scrolling="yes"
-      allowtransparency="true">
-    </iframe>
+  <div class="toggle-header" onclick="togglePanel('change-panel', this)">
+    <h2 class="section-title" style="margin:0">Tutorial Change Request</h2>
+    <span class="toggle-chevron">▼</span>
+  </div>
+  <div id="change-panel" class="toggle-panel">
+    <p class="signup-note">Already signed up but need to switch slots? Use the form below — availability is live and full slots won't be shown.</p>
+    <div class="webapp-wrap">
+      <iframe id="change-iframe"
+        src="https://script.google.com/macros/s/AKfycbzYOS_50WsaNHvfKnb-giKcXcBcRx0vPc9tWVLt8yU6DsDYlRcJc9ZonuUqv26K4B0FZw/exec?page=change"
+        frameborder="0"
+        scrolling="yes"
+        allowtransparency="true">
+      </iframe>
+    </div>
   </div>
 </section>
 
@@ -571,6 +598,89 @@
     </div>
   </div>
 </section>
+
+<!--
+  ═══════════════════════════════════════════════════════════
+  ASSIGNMENTS SECTION — UNCOMMENT WHEN ALL STUDENTS ASSIGNED
+  Steps:
+  1. Run "Publish Assignments View" from Programme Tools menu
+  2. Publish Assignments View tab as CSV (File → Share → Publish to web)
+  3. Replace ASSIGNMENTS_CSV_URL below with the published CSV URL
+  4. Remove the opening and closing comment tags around this section
+  ═══════════════════════════════════════════════════════════
+
+<section id="assignments">
+  <h2 class="sec-title">Your Assignments</h2>
+  <p style="color:#555;margin-bottom:1.5rem;text-align:center">
+    Your confirmed assignments for shows, day trips, and tours.
+  </p>
+  <div id="assign-loading" style="text-align:center;color:#888;padding:2rem">Loading assignments...</div>
+  <div id="assign-error" style="display:none;text-align:center;color:#c0392b;padding:2rem"></div>
+  <div id="assign-container" style="display:none">
+    <div class="assign-group" id="assign-daytrip">
+      <h3 class="assign-heading" style="background:#1565C0">Day Trip Assignments</h3>
+      <div class="assign-grid" id="assign-daytrip-grid"></div>
+    </div>
+    <div class="assign-group" id="assign-show">
+      <h3 class="assign-heading" style="background:#6A1B9A">Show Assignments</h3>
+      <div class="assign-grid" id="assign-show-grid"></div>
+    </div>
+    <div class="assign-group" id="assign-tour">
+      <h3 class="assign-heading" style="background:#2E7D32">Tour Assignments</h3>
+      <div class="assign-grid" id="assign-tour-grid"></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.assign-heading { color:#fff; padding:0.6rem 1.2rem; border-radius:6px; font-size:1rem; margin:1.5rem 0 0.8rem; }
+.assign-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:0.75rem; margin-bottom:1rem; }
+.assign-card { background:#fff; border:1px solid #e0e0e0; border-radius:8px; padding:0.75rem 1rem; }
+.assign-card .assign-group-name { font-weight:700; font-size:0.85rem; color:#2C3E50; margin-bottom:0.4rem; text-transform:uppercase; letter-spacing:0.04em; }
+.assign-card .assign-names { font-size:0.9rem; color:#444; line-height:1.6; }
+</style>
+
+<script>
+(function loadAssignments() {
+  const CSV_URL = 'ASSIGNMENTS_CSV_URL';
+  fetch(CSV_URL)
+    .then(r => r.text())
+    .then(text => {
+      const rows = text.trim().split('\n').map(r => r.split(',').map(c => c.replace(/^"|"$/g,'').trim()));
+      const sections = {
+        'Day Trip Assignments': { gridId:'assign-daytrip-grid', data:{} },
+        'Show Assignments':     { gridId:'assign-show-grid',    data:{} },
+        'Tour Assignments':     { gridId:'assign-tour-grid',    data:{} },
+      };
+      let currentSection = null;
+      rows.forEach(row => {
+        const [col1, col2] = row;
+        if (sections[col1]) { currentSection = col1; return; }
+        if (col1 === 'Group' || !col1 || !currentSection) return;
+        sections[currentSection].data[col1] = col2;
+      });
+      Object.values(sections).forEach(({ gridId, data }) => {
+        const grid = document.getElementById(gridId);
+        Object.entries(data).forEach(([groupName, names]) => {
+          const card = document.createElement('div');
+          card.className = 'assign-card';
+          card.innerHTML = `<div class="assign-group-name">${groupName}</div><div class="assign-names">${names.split(', ').join('<br>')}</div>`;
+          grid.appendChild(card);
+        });
+      });
+      document.getElementById('assign-loading').style.display = 'none';
+      document.getElementById('assign-container').style.display = 'block';
+    })
+    .catch(() => {
+      document.getElementById('assign-loading').style.display = 'none';
+      const err = document.getElementById('assign-error');
+      err.style.display = 'block';
+      err.textContent = 'Could not load assignments. Please check back later.';
+    });
+})();
+</script>
+
+-->
 
 <!-- ── HOTELS ────────────────────────────────────── -->
 <section id="hotels">
@@ -791,6 +901,14 @@
 
   loadSignUps();
   setInterval(loadSignUps, 60000); // refresh every 60 seconds
+
+  // ── Toggle panels ─────────────────────────────────────────────
+  function togglePanel(panelId, header) {
+    const panel = document.getElementById(panelId);
+    const chevron = header.querySelector('.toggle-chevron');
+    panel.classList.toggle('hidden');
+    chevron.classList.toggle('closed');
+  }
 
   // ── View toggle (List / Calendar) ─────────────────────────────
   function switchView(view, el) {
