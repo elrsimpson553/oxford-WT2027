@@ -386,6 +386,7 @@
   <a href="#schedule">Schedule</a>
   <a href="#predeparture">Pre-Departure</a>
   <a href="#signups">Sign-Ups</a>
+  <a href="#forms">Forms</a>
   <a href="#map">Map</a>
   <a href="#hotels">Hotels</a>
 </nav>
@@ -436,7 +437,7 @@
 <!-- ── SIGN-UP & FORMS ─────────────────────────── -->
 <section id="signups">
   <div class="toggle-header" onclick="togglePanel('signup-panel', this)">
-    <h2 class="section-title" style="margin:0">Programme Preference Requests</h2>
+    <h2 class="section-title" style="margin:0">Programme Sign-Up</h2>
     <span class="toggle-chevron">▼</span>
   </div>
   <div id="signup-panel" class="toggle-panel">
@@ -861,6 +862,20 @@
   }
 
   render();
+
+  // ── Default to calendar view ───────────────────────────────
+  (function(){
+    const calBtn = document.querySelector('.view-btn[onclick*="calendar"]');
+    if (calBtn) {
+      const itinerary = document.getElementById('itinerary');
+      const calWrap   = document.getElementById('cal-wrap');
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+      calBtn.classList.add('active');
+      itinerary.style.display = 'none';
+      calWrap.classList.add('visible');
+      buildCalendar();
+    }
+  })();
 
   // ── Sign-Up Availability loader ────────────────────────────────
   // Replace SHEET_CSV_URL with your published "Sign-Up View" tab CSV URL:
